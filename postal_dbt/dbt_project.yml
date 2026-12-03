@@ -1,0 +1,23 @@
+# dbt-проєкт ЛР №2: трансформації даних поштової служби (варіант 24)
+name: 'postal_dbt'
+version: '1.0.0'
+profile: 'postal_dbt'
+require-dbt-version: [">=1.8.0", "<2.0.0"]
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  postal_dbt:
+    staging:
+      +materialized: view    # легкі перетворення — представлення
+    marts:
+      +materialized: table   # вітрини для BI — таблиці

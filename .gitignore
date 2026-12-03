@@ -1,0 +1,40 @@
+# Віртуальне середовище Python
+venv/
+.venv/
+
+# Кеш Python
+__pycache__/
+*.pyc
+
+# Локальні налаштування та секрети
+.env
+
+# Системні файли
+.DS_Store
+Thumbs.db
+
+# Журнал запуску
+setup_log.txt
+
+# dbt (ЛР №2): службові файли, що створюються під час запуску
+postal_dbt/target/
+postal_dbt/dbt_packages/
+postal_dbt/logs/
+postal_dbt/.user.yml
+logs/
+
+# Airflow (ЛР №3): локальні налаштування, база метаданих і логи
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/airflow.db-shm
+airflow/airflow.db-wal
+airflow/logs/
+airflow/webserver_config.py
+airflow/simple_auth_manager_passwords.json.generated
+airflow/standalone_admin_password.txt
+
+# Metabase (ЛР №4): сесія й пароль адміністратора локального стенда
+metabase_state.json
+
+# Тимчасові файли скріншотів
+images/*.new.png

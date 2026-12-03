@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: raw_postal
+    description: "Сирі дані поштової служби, завантажені з Data Lake у ЛР №1 (схема raw)."
+    schema: raw
+    tables:
+      - name: senders
+        description: "Відправники. Містять дублікати й пропущені email — так і має бути в raw-шарі."
+        columns:
+          - name: sender_id
+            data_tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn   # у сирих даних є дублікати — тест лише попереджає
+          - name: email
+            data_tests:
+              - not_null:
+                  config:
+                    severity: warn
+      - name: parcels
+        description: "Посилки. Оголошена вартість буває порожньою або від'ємною."
+        columns:
+          - name: parcel_id
+            data_tests:
+              - unique
+              - not_null
+          - name: declared_value
+            data_tests:
+              - non_negative:
+                  config:
+                    severity: warn
+      - name: post_offices
+        description: "Відділення, поштомати й сортувальні центри."
+      - name: shippings
+        description: "Відправлення (факт)."
+      - name: status_updates
+        description: "Журнал змін статусів відправлень (факт)."

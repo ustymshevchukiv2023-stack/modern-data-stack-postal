@@ -1,0 +1,7 @@
+# Бібліотеки для таска extract_and_load_raw_data (скрипти ЛР №1) усередині образу Airflow.
+# Версії узгоджуються з Airflow через файл обмежень (constraints) у Dockerfile.
+Faker>=20.0
+pandas>=2.0
+pyarrow>=14.0
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9

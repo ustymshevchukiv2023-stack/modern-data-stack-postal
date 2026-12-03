@@ -1,0 +1,49 @@
+# Опис і тести staging-моделей (ЛР №2–3)
+version: 2
+
+models:
+  - name: stg_senders
+    description: "Відправники без дублікатів; порожні email замінено на unknown@example.com."
+    columns:
+      # ЛР №3: Data Quality Gate — sender_id (аналог user_id у stg_users з прикладу методички)
+      # має бути унікальним і без NULL; таск dbt_test_data_quality в Airflow перевіряє це після кожного запуску
+      - name: sender_id
+        description: "Ідентифікатор відправника"
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        data_tests: [not_null]
+      - name: has_email
+        description: "Чи вказав відправник справжній email"
+
+  - name: stg_parcels
+    description: "Посилки з очищеною оголошеною вартістю (не менше 0)."
+    columns:
+      - name: parcel_id
+        data_tests: [unique, not_null]
+      - name: declared_value
+        description: "Оголошена вартість, грн (NULL і від'ємні значення → 0)"
+        data_tests: [not_null, non_negative]
+
+  - name: stg_post_offices
+    description: "Відділення з українськими назвами типів."
+    columns:
+      - name: post_office_id
+        data_tests: [unique, not_null]
+
+  - name: stg_shippings
+    description: "Відправлення з приведеними типами даних."
+    columns:
+      - name: shipping_id
+        data_tests: [unique, not_null]
+      - name: shipping_cost
+        data_tests: [not_null, non_negative]
+
+  - name: stg_status_updates
+    description: "Журнал змін статусів; порожні коментарі — NULL."
+    columns:
+      - name: update_id
+        data_tests: [unique, not_null]
+      - name: shipping_id
+        data_tests: [not_null]

@@ -1,0 +1,151 @@
+# Опис і тести вітрин схеми «Зірка» (ЛР №2, описи для документації й Data Lineage — ЛР №4)
+version: 2
+
+models:
+  - name: dim_senders
+    description: "Вимір «Відправники» (хто відправляє): фізичні особи й компанії без дублікатів."
+    columns:
+      - name: sender_id
+        description: "Унікальний ідентифікатор відправника"
+        data_tests: [unique, not_null]
+      - name: full_name
+        description: "ПІБ відправника або назва компанії"
+      - name: sender_type
+        description: "Тип відправника: individual або business"
+      - name: sender_type_name
+        description: "Тип відправника українською: «Фізична особа» або «Компанія»"
+      - name: email
+        description: "Email; якщо його не вказано — unknown@example.com"
+      - name: has_email
+        description: "Чи вказав відправник справжній email"
+      - name: city
+        description: "Місто відправника"
+      - name: registration_date
+        description: "Дата реєстрації відправника"
+
+  - name: dim_parcels
+    description: "Вимір «Посилки» (що відправляють): тип, вміст, вагова категорія, оголошена вартість."
+    columns:
+      - name: parcel_id
+        description: "Унікальний ідентифікатор посилки"
+        data_tests: [unique, not_null]
+      - name: parcel_type_name
+        description: "Тип посилки українською: документи, бандероль, посилка, вантаж"
+      - name: weight_category
+        description: "Вагова категорія: до 1 кг, 1–5 кг, 5–30 кг, понад 30 кг"
+      - name: declared_value
+        description: "Оголошена вартість, грн (очищена: не менша за 0)"
+
+  - name: dim_post_offices
+    description: "Вимір «Відділення» (де): відділення, поштомати, сортувальні центри."
+    columns:
+      - name: post_office_id
+        description: "Унікальний ідентифікатор відділення"
+        data_tests: [unique, not_null]
+      - name: office_type_name
+        description: "Тип українською: відділення, поштомат, сортувальний центр"
+      - name: city
+        description: "Місто"
+      - name: region
+        description: "Область"
+
+  - name: dim_dates
+    description: "Вимір «Дата» (коли): календар з назвами місяців і днів тижня."
+    columns:
+      - name: date_day
+        description: "Календарна дата — ключ виміру"
+        data_tests: [unique, not_null]
+      - name: month_name
+        description: "Назва місяця українською"
+      - name: is_weekend
+        description: "Чи є день вихідним"
+
+  - name: fct_shippings
+    description: >
+      Таблиця фактів «Відправлення»: історія всіх відправлень з прив'язкою до відправників,
+      посилок, відділень і дат. Зерно — одне відправлення. Джерело для дашбордів Metabase.
+    columns:
+      - name: shipping_id
+        description: "Унікальний ідентифікатор відправлення"
+        data_tests: [unique, not_null]
+      - name: sender_id
+        description: "Відправник (зовнішній ключ до dim_senders)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_senders')
+                field: sender_id
+      - name: parcel_id
+        description: "Посилка (зовнішній ключ до dim_parcels)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parcels')
+                field: parcel_id
+      - name: origin_office_id
+        description: "Відділення відправлення (зовнішній ключ до dim_post_offices)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_post_offices')
+                field: post_office_id
+      - name: destination_office_id
+        description: "Відділення призначення (зовнішній ключ до dim_post_offices)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_post_offices')
+                field: post_office_id
+      - name: shipping_date
+        description: "Дата відправлення (зовнішній ключ до dim_dates)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_dates')
+                field: date_day
+      - name: delivery_hours
+        description: "Години від відправлення до отримання"
+      - name: current_status
+        description: "Поточний статус: delivered, in_transit, returned або lost"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'in_transit', 'returned', 'lost']
+      - name: shipping_cost
+        description: "Тариф доставки, грн"
+      - name: insurance_fee
+        description: "Комісія 0,5 % від оголошеної вартості, грн"
+      - name: total_amount
+        description: "Сума до сплати: тариф доставки + комісія 0,5 % від оголошеної вартості"
+        data_tests: [not_null, non_negative]
+
+  - name: fct_status_updates
+    description: "Таблиця фактів «Зміни статусів». Зерно — одна подія в журналі відправлення."
+    columns:
+      - name: update_id
+        description: "Унікальний ідентифікатор події"
+        data_tests: [unique, not_null]
+      - name: shipping_id
+        description: "Відправлення (зовнішній ключ до fct_shippings)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_shippings')
+                field: shipping_id
+      - name: post_office_id
+        description: "Відділення, де зареєстровано статус"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_post_offices')
+                field: post_office_id
+      - name: status
+        description: "Статус: accepted, in_transit, arrived, delivered, returned або lost"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['accepted', 'in_transit', 'arrived', 'delivered', 'returned', 'lost']
+      - name: hours_since_previous
+        description: "Години від попереднього статусу цього відправлення"

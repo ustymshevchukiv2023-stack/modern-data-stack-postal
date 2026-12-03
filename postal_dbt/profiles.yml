@@ -1,0 +1,16 @@
+# Підключення dbt до локального DWH з docker-compose.yml.
+# Паролі не зберігаються в Git: значення беруться зі змінних середовища,
+# а значення за замовчуванням підходять лише для локального Docker-контейнера.
+postal_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DWH_HOST', 'localhost') }}"
+      port: "{{ env_var('DWH_PORT', '5432') | as_number }}"
+      user: "{{ env_var('DWH_USER', 'admin') }}"
+      password: "{{ env_var('DWH_PASSWORD', 'adminpassword') }}"
+      dbname: postal_dwh
+      schema: analytics   # схема, куди dbt записує готові моделі
+      threads: 4
+      keepalives_idle: 0
